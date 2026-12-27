@@ -17,6 +17,14 @@ class EnvironmentProject extends Model
 
     protected $table = 'environment_projects';
 
+    public function scopeApprovedForEcCertificate($query)
+    {
+        // B1 data approval also occurs before each PPT presentation.
+        return $query->where('status', 'approved')->where(function ($q) {
+            $q->whereNull('category')->orWhere('category', '!=', 'B1')->orWhere('b1_stage', 'completed');
+        });
+    }
+
     protected $fillable = [
         'report_approved_at',
         'report_approved_by',

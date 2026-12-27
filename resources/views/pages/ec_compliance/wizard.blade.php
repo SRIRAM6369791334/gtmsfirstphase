@@ -108,7 +108,7 @@
                   <option value="">-- Not linked --</option>
                   @foreach($envProjects as $p)
                     <option value="{{ $p->id }}" data-customer="{{ $p->customer_id }}" data-name="{{ $p->project_name }}" data-district="{{ $p->district_id }}"
-                            data-mineral="{{ $p->miningApplication?->mineral_id ?: $p->leaseApplication?->mineral_id }}"
+                            data-mineral="{{ $p->mineral_id ?: $p->miningApplication?->mineral_id ?: $p->leaseApplication?->mineral_id }}"
                             data-place="{{ $p->leaseApplication ? trim(($p->leaseApplication->village ?? '') . ', ' . ($p->leaseApplication->taluk ?? ''), ', ') : $p->location }}"
                             @selected($selProj === (string) $p->id)>{{ $p->project_code }} · {{ $p->project_name }}</option>
                   @endforeach
@@ -453,11 +453,13 @@ body[data-theme-version="dark"] #gtms-ecc-wizard-page .ecc-kpi { background:#0f1
     };
     const pickCustomer = (initial) => {
       const v = search.value.trim().toUpperCase();
-      const c = CUSTOMERS.find((x) => x.mimas && x.mimas === v);
+      const c = initial && hid.value
+        ? CUSTOMERS.find((x) => String(x.id) === hid.value)
+        : CUSTOMERS.find((x) => x.mimas && x.mimas === v);
       errEl.classList.toggle('d-none', !!c || !v);
       if (!c) { if (!initial) { hid.value = ''; nameEl.textContent = ''; } filterProjects(); return; }
       hid.value = c.id; nameEl.innerHTML = '<i class="bi bi-check-circle-fill text-success me-1"></i>' + c.name.replace(/</g, '&lt;');
-      if (!initial) { fillIfEmpty('ecc_pcp', c.contact); fillIfEmpty('ecc_pph', c.phone); fillIfEmpty('ecc_scp', c.contact2); fillIfEmpty('ecc_sph', c.phone2); }
+      if (!initial || fromCertificate) { fillIfEmpty('ecc_pcp', c.contact); fillIfEmpty('ecc_pph', c.phone); fillIfEmpty('ecc_scp', c.contact2); fillIfEmpty('ecc_sph', c.phone2); }
       filterProjects();
     };
     // Mineral "Others": show the mineral-name box (and require it)
@@ -486,7 +488,9 @@ body[data-theme-version="dark"] #gtms-ecc-wizard-page .ecc-kpi { background:#0f1
       errEl.textContent = search.value.trim() ? 'No customer has this ID.' : 'Select the customer (type the Customer Unique ID).';
       errEl.classList.remove('d-none'); search.classList.add('is-invalid'); search.focus();
     }, true);
+    const fromCertificate = @json(!empty($preEc) && !$comp && !session()->hasOldInput());
     pickCustomer(true);
+    if (fromCertificate) proj.dispatchEvent(new Event('change'));
   }
 
   // ---- Steps 2-5: block "Save & Continue" while mandatory documents are missing

@@ -129,14 +129,18 @@ class EcCertificateController extends Controller
         return EnvironmentProject::with(['customer:id,customer_name,company_name,mimas_no,parivesh_email,parivesh_password,email_password', 'district:id,name'])
             ->where('project_code', 'not like', 'ENV-DRAFT-%')
             ->where(function ($q) use ($cert) {
-                $q->where('status', 'approved')->orWhere('b1_stage', 'completed');
-                if ($cert) $q->orWhere('id', $cert->environment_project_id);
+                $q->approvedForEcCertificate();
+                if ($cert && !$cert->isDraft()) $q->orWhere('id', $cert->environment_project_id);
             })
             ->whereDoesntHave('ecCertificates', function ($q) use ($cert) {
                 if ($cert) $q->where('id', '!=', $cert->id);
             })
-            ->orderBy('project_code')
-            ->get(['id', 'project_code', 'project_name', 'customer_id', 'district_id', 'category', 'sub_category', 'status', 'contact_phone', 'contact_email', 'parivesh_email', 'parivesh_password', 'email_password']);
+            ->orderBy('project_code');
+    }
+
+    private function projectChoices(?EcCertificate $cert)
+    {
+        return $this->eligibleProjects($cert)->get(['id', 'project_code', 'project_name', 'customer_id', 'district_id', 'category', 'sub_category', 'status', 'contact_phone', 'contact_email', 'parivesh_email', 'parivesh_password', 'email_password']);
     }
 
     /**
@@ -151,7 +155,7 @@ class EcCertificateController extends Controller
         }
         $cert?->load(['environmentProject.customer', 'environmentProject.district']);
 
-        $projects = $this->eligibleProjects($cert);
+        $projects = $this->projectChoices($cert);
         $preselect = $cert?->environment_project_id ?? ($request->filled('project_id') ? (int) $request->input('project_id') : null);
         $handlers = $cert
             ? ApplicationHandler::where('application_type', 'ec')->where('application_id', $cert->id)->orderBy('sort_order')->get()
@@ -225,7 +229,7 @@ class EcCertificateController extends Controller
 
         if ($step === 1) {
             $project = EnvironmentProject::find($data['environment_project_id']);
-            $eligible = $project && $this->eligibleProjects($cert)->contains('id', $project->id);
+            $eligible = $project && $this->eligibleProjects($cert)->whereKey($project->id)->exists();
             if (!$eligible) {
                 return back()->withErrors(['environment_project_id' => 'This project is not approved yet or already has an issued certificate.'])->withInput();
             }
@@ -385,6 +389,10 @@ class EcCertificateController extends Controller
         }
 
         $wasDraft = $cert->isDraft();
+        if ($wasDraft && !$this->eligibleProjects($cert)->whereKey($cert->environment_project_id)->exists()) {
+            return redirect()->route('ec-certificate.step', ['step' => 1, 'resume' => $cert->id])
+                ->with('error', 'Check project approval and existing certificates. B1 requires final PPT approval.');
+        }
         if (\App\Support\CompletedEdit::isOverride($cert->isCompleted())) {
             \App\Support\CompletedEdit::audit($cert, "EC certificate #{$cert->id}");
         }

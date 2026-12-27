@@ -222,7 +222,7 @@ class EcComplianceController extends Controller
                 ->where('project_code', 'not like', 'ENV-DRAFT-%')
                 ->whereNotNull('customer_id')
                 ->orderBy('project_code')
-                ->get(['id', 'project_code', 'project_name', 'customer_id', 'district_id', 'location', 'mining_application_id', 'lease_application_id', 'status']);
+                ->get(['id', 'project_code', 'project_name', 'customer_id', 'district_id', 'location', 'mineral_id', 'mining_application_id', 'lease_application_id', 'status']);
             $data['ecCertificates'] = EcCertificate::where('status', '!=', 'draft')
                 ->orderBy('ec_ref_no')
                 ->get(['id', 'ec_ref_no', 'environment_project_id', 'parivesh_app_no', 'certificate_file', 'issue_date']);
