@@ -19,10 +19,21 @@ class EnvironmentProject extends Model
 
     public function scopeApprovedForEcCertificate($query)
     {
-        // B1 data approval also occurs before each PPT presentation.
+        // Stage 6.3 approves the data before the presentation is even scheduled.
         return $query->where('status', 'approved')->where(function ($q) {
-            $q->whereNull('category')->orWhere('category', '!=', 'B1')->orWhere('b1_stage', 'completed');
+            $q->whereNull('category')->orWhereNotIn('category', ['B1', 'B2'])
+                ->orWhere(fn ($b1) => $b1->where('category', 'B1')->where('b1_stage', 'completed'))
+                ->orWhere(fn ($b2) => $b2->where('category', 'B2')->whereHas('pptStage1', fn ($ppt) =>
+                    $ppt->where('status', 'approved')->whereColumn('environment_project_id', 'environment_projects.id')
+                ));
         });
+    }
+
+    public function hasApprovedB2Presentation(): bool
+    {
+        return $this->category === 'B2' && $this->status === 'approved'
+            && $this->pptStage1?->status === 'approved'
+            && (int) $this->pptStage1->environment_project_id === (int) $this->id;
     }
 
     protected $fillable = [

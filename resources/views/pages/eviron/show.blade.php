@@ -611,7 +611,7 @@ body[data-theme-version="dark"] .table-admin .doc-name {
                     </a>
                   @endif
                 @endif
-              @elseif($project->ppt_stage_1_id && $project->status === 'approved')
+              @elseif($project->hasApprovedB2Presentation())
                 {{-- SEAC approved the B2 presentation --}}
                 <a href="{{ route('ec-certificate.step', 1) }}?project_id={{ $project->id }}" class="btn btn-success btn-sm">
                   <i class="fa fa-certificate me-1"></i> Issue EC Certificate
@@ -782,7 +782,7 @@ body[data-theme-version="dark"] .table-admin .doc-name {
           <span class="small fw-bold text-navy">Direct Single-Stage Process Flow (B2 ➔ PPT Department ➔ EC Certificate)</span>
         </div>
         <span class="badge bg-light text-navy border">
-          Current State: {{ $project->ecCertificates?->isNotEmpty() || ($project->ppt_stage_1_id && $project->status === 'approved') ? 'SEAC APPROVED & CLEARED' : ($project->ppt_stage_1_id ? 'PPT SEAC APPRAISAL' : 'B2 DOCUMENT INTAKE') }}
+          Current State: {{ $project->ecCertificates?->isNotEmpty() || $project->hasApprovedB2Presentation() ? 'SEAC APPROVED & CLEARED' : ($project->ppt_stage_1_id ? 'PPT SEAC APPRAISAL' : 'B2 DOCUMENT INTAKE') }}
         </span>
       </div>
       <div class="card-body py-3">
@@ -790,7 +790,7 @@ body[data-theme-version="dark"] .table-admin .doc-name {
           // Stage follows the PPT link, not the status word (6.1–6.4 also use validation / approved)
           $isB2CertIssued = $project->ecCertificates?->isNotEmpty();
           $isB2Draft = !$project->ppt_stage_1_id && !$isB2CertIssued;
-          $isB2Approved = $isB2CertIssued || ($project->ppt_stage_1_id && $project->status === 'approved');
+          $isB2Approved = $isB2CertIssued || $project->hasApprovedB2Presentation();
           $isB2Review = $project->ppt_stage_1_id && !$isB2Approved;
         @endphp
         <div class="row g-2 align-items-center">

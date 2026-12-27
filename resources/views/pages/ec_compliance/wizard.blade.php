@@ -496,6 +496,12 @@ body[data-theme-version="dark"] #gtms-ecc-wizard-page .ecc-kpi { background:#0f1
   // ---- Steps 2-5: block "Save & Continue" while mandatory documents are missing
   const checklist = document.querySelector('.ecc-checklist');
   if (checklist) {
+    checklist.addEventListener('ecc:change', ({ detail }) => {
+      const box = document.getElementById('ecc_doc_err');
+      if (!box) return;
+      if (!detail.missing) box.remove();
+      else box.querySelector('[data-pending]').textContent = detail.missing;
+    });
     form.addEventListener('submit', (e) => {
       // a mandatory row without a file shows "Not uploaded — required"
       const missing = checklist.querySelectorAll('.ecc-row .ecc-meta .text-danger').length;
@@ -503,7 +509,7 @@ body[data-theme-version="dark"] #gtms-ecc-wizard-page .ecc-kpi { background:#0f1
       e.preventDefault(); e.stopImmediatePropagation(); unlock();
       let box = document.getElementById('ecc_doc_err');
       if (!box) { box = document.createElement('div'); box.id = 'ecc_doc_err'; box.className = 'alert alert-danger py-2 small mt-2'; box.setAttribute('role', 'alert'); checklist.before(box); }
-      box.innerHTML = '<i class="bi bi-exclamation-circle me-1"></i>Upload all mandatory documents before continuing (' + missing + ' pending), or mark one Optional.';
+      box.innerHTML = '<i class="bi bi-exclamation-circle me-1"></i>Upload all mandatory documents before continuing (<span data-pending>' + missing + '</span> pending), or mark one Optional.';
       box.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }, true);
   }

@@ -1747,7 +1747,7 @@ body[data-theme-version="dark"] .btn-env-resume { background: rgba(245,158,11,.1
                        aria-label="View EC Certificate">
                       <i class="fa fa-certificate"></i>
                     </a>
-                  @elseif($proj->status === 'approved' && ($proj->category !== 'B1' || $proj->b1_stage === 'completed'))
+                  @elseif($proj->status === 'approved' && ($proj->category !== 'B1' || $proj->b1_stage === 'completed') && ($proj->category !== 'B2' || $proj->hasApprovedB2Presentation()))
                     <a href="{{ route('ec-certificate.step', 1) }}?project_id={{ $proj->id }}"
                        class="btn-env-dock btn-dock-ec-issue"
                        data-bs-toggle="tooltip"

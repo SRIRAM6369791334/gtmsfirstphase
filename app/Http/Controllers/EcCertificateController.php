@@ -27,7 +27,7 @@ class EcCertificateController extends Controller
         $kpis = [
             'total_projects' => EnvironmentProject::count(),
             'total_certs'    => EcCertificate::where('status', '!=', 'draft')->count(),
-            'approved'       => EnvironmentProject::where('status', 'approved')->count(),
+            'approved'       => EnvironmentProject::approvedForEcCertificate()->count(),
             'ready_download' => EcCertificate::whereNotNull('certificate_file')->count(),
             'issued'         => EcCertificate::where('status', 'active')->count(),
             'communicated'   => EcCertificate::whereNotNull('parivesh_app_no')->count(),
@@ -391,7 +391,7 @@ class EcCertificateController extends Controller
         $wasDraft = $cert->isDraft();
         if ($wasDraft && !$this->eligibleProjects($cert)->whereKey($cert->environment_project_id)->exists()) {
             return redirect()->route('ec-certificate.step', ['step' => 1, 'resume' => $cert->id])
-                ->with('error', 'Check project approval and existing certificates. B1 requires final PPT approval.');
+                ->with('error', 'Check project approval and existing certificates. Complete the required PPT approval before issuing.');
         }
         if (\App\Support\CompletedEdit::isOverride($cert->isCompleted())) {
             \App\Support\CompletedEdit::audit($cert, "EC certificate #{$cert->id}");

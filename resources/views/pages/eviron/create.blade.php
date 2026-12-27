@@ -109,7 +109,7 @@
                     <span class="badge bg-primary-subtle text-primary border border-primary-subtle">EIA Study Required</span>
                   </label>
                   <p class="text-dark small mb-2" onclick="document.getElementById('radio_cat_b1').click();">
-                    Large-scale mining leases (>5.00.0 Ha or Major Minerals) requiring Terms of Reference (ToR), EIA Baseline Data Collection, Public Hearing &amp; TNPCB submission.
+                    Large-scale mining leases (>5.00 Ha or Major Minerals) requiring Terms of Reference (ToR), EIA Baseline Data Collection, Public Hearing &amp; TNPCB submission.
                   </p>
 
                   {{-- B1 Sub Category Selector (Appears when B1 is checked) --}}
@@ -154,7 +154,7 @@
                     <span class="badge bg-success-subtle text-success border border-success-subtle">Direct EC</span>
                   </label>
                   <p class="text-dark small mb-2" onclick="document.getElementById('radio_cat_b2').click();">
-                    Standard mining concessions (&le;5.00.0 Ha Minor Minerals) with direct document preparation, Site Photographs (DGPS, Fencing, Greenbelt), EMP, and PARIVESH submission.
+                    Standard mining concessions (&le;5.00 Ha Minor Minerals) with direct document preparation, Site Photographs (DGPS, Fencing, Greenbelt), EMP, and PARIVESH submission.
                   </p>
                   <div class="text-dark small mt-2">
                     <i class="fa fa-folder-tree me-1 text-primary"></i> 6 Folders: Documents, Site Photos, Report, GIS, Signed Reports, PARIVESH.
@@ -500,11 +500,11 @@
         {{-- Flexible Intake Standard Notice Card --}}
         <div class="p-3 mb-4 rounded-3 border" style="background:#f8fafc; border-left: 4px solid #0F1E4D !important;">
           <div class="d-flex align-items-center gap-2 mb-1">
-            <span class="badge bg-navy text-white px-2 py-0.5" style="background:#0F1E4D; font-size:11px;">FLEXIBLE INTAKE STANDARD</span>
-            <span class="fw-semibold small text-dark">Pre-uploading documents at intake is optional</span>
+            <span class="badge bg-navy text-white px-2 py-0.5" style="background:#0F1E4D; font-size:11px;">DOCUMENT CHECKLIST</span>
+            <span class="fw-semibold small text-dark">Upload all mandatory documents before continuing</span>
           </div>
           <p class="text-dark small mb-0">
-            {{ $editProject ? 'Document changes are saved as you make them.' : 'Files are saved to the draft as soon as you upload them. Pending files can also be uploaded from the Project Dossier.' }}
+            {{ $editProject ? 'Document changes are saved as you make them.' : 'Files are saved to the draft as soon as you upload them. You can save the draft and return later to finish uploading.' }}
           </p>
         </div>
 

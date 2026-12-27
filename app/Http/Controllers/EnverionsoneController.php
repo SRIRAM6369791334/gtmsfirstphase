@@ -59,7 +59,7 @@ class EnverionsoneController extends Controller
             'ec_issued'    => \App\Models\EcCertificate::count(),
         ];
 
-        $query = \App\Support\BranchRead::query(EnvironmentProject::class, 'environment.view')->with(['customer', 'district', 'documents', 'ecCertificates', 'dgpsSurvey'])->latest();
+        $query = \App\Support\BranchRead::query(EnvironmentProject::class, 'environment.view')->with(['customer', 'district', 'documents', 'ecCertificates', 'dgpsSurvey', 'pptStage1'])->latest();
 
         if ($request->filled('category') && in_array($request->category, ['B1', 'B2'])) {
             $query->where('category', $request->category);
