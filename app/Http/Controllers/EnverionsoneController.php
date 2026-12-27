@@ -584,17 +584,19 @@ class EnverionsoneController extends Controller
         // status words "validation" / "approved" describe the SEAC appraisal,
         // not these stages — the four stages stay complete.
         // An open PPT revision reopens the project: its stages run again from the real status.
-        $pastPptGate = !$project->revision_ppt_id && ($project->ppt_stage_1_id || $project->ppt_stage_2_id
+        // EIA starts a fresh checklist even though the ToR presentation stays linked.
+        $pastPptGate = !$project->revision_ppt_id && $project->b1_stage !== 'sc2_prep' && ($project->ppt_stage_1_id || $project->ppt_stage_2_id
             || $project->ecCertificates->isNotEmpty()
-            || in_array($project->b1_stage, ['sc1_ppt_review', 'sc2_prep', 'sc2_ppt_review', 'completed'], true));
+            || in_array($project->b1_stage, ['sc1_ppt_review', 'sc2_ppt_review', 'completed'], true));
         $processStage = $pastPptGate ? 5 : self::processStageFor($project->status);
         $stageGate = $this->stageGate($project);
+        $eiaReady = $project->b1_stage === 'sc2_prep' && $this->eiaReadyForPpt($project, $stageGate);
 
         // All projects for switcher dropdown
         $allProjects = \App\Support\BranchRead::query(EnvironmentProject::class, 'environment.view')->with('customer')->latest()->get();
 
         return view('pages.eviron.show', compact(
-            'project', 'folders', 'documentsByFolder', 'processStage', 'allProjects', 'stageGate'
+            'project', 'folders', 'documentsByFolder', 'processStage', 'allProjects', 'stageGate', 'eiaReady'
         ));
     }
 
@@ -1548,6 +1550,13 @@ class EnverionsoneController extends Controller
             ->with('success', $successMsg);
     }
 
+    private function eiaReadyForPpt(EnvironmentProject $project, array $gate): bool
+    {
+        return !$project->is_intake_draft && $project->status === 'reported'
+            && $gate['uploaded'] > 0 && $gate['missing_mandatory']->isEmpty()
+            && !$gate['flagged'] && !$gate['unreviewed'];
+    }
+
     /**
      * Submit EIA to PPT Department for Stage 2 Final EC Presentation.
      */
@@ -1557,6 +1566,13 @@ class EnverionsoneController extends Controller
         abort_unless($project->category === 'B1' && in_array($project->sub_category, ['EIA', 'ETA', 'SC2']), 400, 'Project must be in EIA stage.');
         if ($project->b1_stage !== 'sc2_prep' && !$project->pptStage2) {
             return back()->with('error', 'Stage 2 (Final EC) presentation can be scheduled only after the ToR presentation is approved.');
+        }
+
+        if (!$project->pptStage2 && !$this->eiaReadyForPpt($project, $this->stageGate($project))) {
+            $message = 'Complete EIA document review and stages 6.1-6.4 before submitting to PPT.';
+            return $request->ajax() || $request->wantsJson()
+                ? response()->json(['status' => 0, 'message' => $message], 422)
+                : back()->with('error', $message);
         }
 
         $ppt = $project->pptStage2;

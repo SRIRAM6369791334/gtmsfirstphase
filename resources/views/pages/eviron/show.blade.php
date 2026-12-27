@@ -545,7 +545,7 @@ body[data-theme-version="dark"] .table-admin .doc-name {
                   </a>
                 @endif
               @elseif($project->b1_stage === 'sc2_prep')
-                @if($canTransfer)
+                @if($canTransfer && $eiaReady)
                   <button type="button" class="btn btn-primary btn-sm btn-open-move-ppt"
                     data-action="{{ route('eviron.submitSc2ToPpt', $project->id) }}"
                     data-gate-title="Stage 2: Final EC Presentation Gate"
@@ -1008,7 +1008,7 @@ body[data-theme-version="dark"] .table-admin .doc-name {
               <!-- Submit to PPT Department shortcut directly in Process Flow bar -->
               @if($project->category === 'B1')
                 @if($project->b1_stage === 'sc2_prep')
-                  @if($canTransfer)
+                  @if($canTransfer && $eiaReady)
                     <button type="button" class="btn btn-sm text-white px-3 shadow-sm btn-open-move-ppt"
                       data-action="{{ route('eviron.submitSc2ToPpt', $project->id) }}"
                       data-gate-title="Stage 2: Final EC Presentation Gate"
@@ -1018,7 +1018,7 @@ body[data-theme-version="dark"] .table-admin .doc-name {
                     </button>
                   @endif
                 @elseif($project->b1_stage === 'sc1_prep')
-                  @if($canTransfer)
+                  @if($canTransfer && $processStage > 4)
                     <button type="button" class="btn btn-sm text-white px-3 shadow-sm btn-open-move-ppt"
                       data-action="{{ route('eviron.submitSc1ToPpt', $project->id) }}"
                       data-gate-title="Stage 1: ToR Presentation Gate"
