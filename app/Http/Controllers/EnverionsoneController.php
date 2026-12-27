@@ -2450,12 +2450,12 @@ class EnverionsoneController extends Controller
 
         // 2. Gate Verification:
         // Must have an issued EC Certificate with an uploaded file
-        $ecCert = $project->ecCertificates->first();
-        if ($request->attributes->get('correction_workflow')) {
-            // The certificate route delegates here. Never transfer a sibling certificate.
-            $ecCert = $request->routeIs('ec-certificate.moveToDgps')
-                ? $project->ecCertificates->find($request->route('id'))
-                : $project->ecCertificates->firstWhere('status', 'active');
+        // The certificate route must transfer the selected certificate, even outside corrections.
+        $correction = $request->attributes->get('correction_workflow');
+        $ecCert = $request->routeIs('ec-certificate.moveToDgps')
+            ? $project->ecCertificates->find($request->route('id'))
+            : ($correction ? $project->ecCertificates->firstWhere('status', 'active') : $project->ecCertificates->first());
+        if ($correction) {
             abort_unless($ecCert?->status === 'active', 422, 'An active EC Certificate is required.');
         }
         if (!$ecCert) { // flow: EC -> PPT -> EC Certificate -> DGPS
@@ -2526,8 +2526,13 @@ class EnverionsoneController extends Controller
             // the user completes the rest in the DGPS wizard.
             $leaseArea = $project->area_extent_ha_display
                 ?: ($project->miningApplication?->area_extent_ha ?: $project->leaseApplication?->area_extent_ha);
-            $place = trim(implode(', ', array_filter([$project->village_name, $project->taluk_name, $project->district?->name])));
-            $location = $place !== '' ? $place : ($project->location ?: null);
+            $place = trim(implode(', ', array_filter([$project->village_name, $project->taluk_name])));
+            $place = $place !== '' ? $place : trim((string) $project->location);
+            $district = $project->district?->name;
+            if ($district && !in_array(strtolower($district), array_map('trim', explode(',', strtolower($place))), true)) {
+                $place = trim($place . ', ' . $district, ', ');
+            }
+            $location = $place !== '' ? mb_substr($place, 0, 255) : null;
 
             // Create DGPS Survey Record
             $survey = DgpsSurvey::create([

@@ -459,13 +459,21 @@ body[data-theme-version="dark"] #gtms-dgps-wizard-page .dg-kpi { background:#0f1
 
   // ---- Step 3: block "Save & Continue" while mandatory documents are missing
   if (document.querySelector('.ecc-checklist')) {
+    const missingCount = () => form.querySelectorAll('.ecc-checklist .ecc-row .ecc-meta .text-danger').length;
+    form.addEventListener('ecc:change', () => {
+      const box = document.getElementById('dg_doc_err');
+      if (!box) return;
+      const missing = missingCount();
+      if (!missing) box.remove();
+      else box.querySelector('[data-pending]').textContent = missing;
+    });
     form.addEventListener('submit', (e) => {
-      const missing = document.querySelectorAll('.ecc-checklist .ecc-row .ecc-meta .text-danger').length;
+      const missing = missingCount();
       if (isExit() || !missing) return;
       e.preventDefault(); e.stopImmediatePropagation(); unlock();
       let box = document.getElementById('dg_doc_err');
       if (!box) { box = document.createElement('div'); box.id = 'dg_doc_err'; box.className = 'alert alert-danger py-2 small'; box.setAttribute('role', 'alert'); document.querySelector('.dg-folder').before(box); }
-      box.innerHTML = '<i class="bi bi-exclamation-circle me-1"></i>Upload all mandatory documents before continuing (' + missing + ' pending), or mark one Optional.';
+      box.innerHTML = '<i class="bi bi-exclamation-circle me-1"></i>Upload all mandatory documents before continuing (<span data-pending>' + missing + '</span> pending), or mark one Optional.';
       box.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }, true);
   }

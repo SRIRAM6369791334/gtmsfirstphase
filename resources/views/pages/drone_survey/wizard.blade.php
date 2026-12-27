@@ -77,7 +77,7 @@
               $dgpsJs = $dgpsSurveys->map(fn ($d) => [
                 'id' => $d->id, 'no' => (string) $d->survey_no, 'customer_id' => $d->customer_id,
                 'lease_id' => $d->lease_application_id, 'mining_id' => $d->mining_application_id,
-                'area' => $d->surveyed_area_ha ?: $d->lease_area_ha, 'place' => (string) $d->location,
+                'area' => $d->lease_area_ha ?: $d->surveyed_area_ha, 'place' => (string) $d->location,
               ])->values()->all();
             @endphp
             @if($survey?->dgpsSurvey)
@@ -140,7 +140,7 @@
                 <select class="form-select {{ $err('dgps_survey_id') ? 'is-invalid' : '' }}" name="dgps_survey_id" id="dg_dgps">
                   <option value="">-- Not linked --</option>
                   @foreach($dgpsSurveys as $d)
-                    <option value="{{ $d->id }}" data-customer="{{ $d->customer_id }}" data-lease="{{ $d->lease_application_id }}" data-mining="{{ $d->mining_application_id }}" data-area="{{ $d->surveyed_area_ha ?: $d->lease_area_ha }}" data-place="{{ $d->location }}" @selected($selDgps === (string) $d->id)>{{ $d->survey_no }}</option>
+                    <option value="{{ $d->id }}" data-customer="{{ $d->customer_id }}" data-lease="{{ $d->lease_application_id }}" data-mining="{{ $d->mining_application_id }}" data-area="{{ $d->lease_area_ha ?: $d->surveyed_area_ha }}" data-place="{{ $d->location }}" @selected($selDgps === (string) $d->id)>{{ $d->survey_no }}</option>
                   @endforeach
                 </select>
                 @if($err('dgps_survey_id'))<div class="invalid-feedback d-block">{{ $err('dgps_survey_id') }}</div>@endif
@@ -648,13 +648,21 @@ body[data-theme-version="dark"] #gtms-drone-wizard-page .dg-kpi { background:#0f
 
   // ---- Step 3: block "Save & Continue" while mandatory documents are missing
   if (document.querySelector('.ecc-checklist')) {
+    const missingCount = () => form.querySelectorAll('.ecc-checklist .ecc-row .ecc-meta .text-danger').length;
+    form.addEventListener('ecc:change', () => {
+      const box = document.getElementById('dg_doc_err');
+      if (!box) return;
+      const missing = missingCount();
+      if (!missing) box.remove();
+      else box.querySelector('[data-pending]').textContent = missing;
+    });
     form.addEventListener('submit', (e) => {
-      const missing = document.querySelectorAll('.ecc-checklist .ecc-row .ecc-meta .text-danger').length;
+      const missing = missingCount();
       if (isExit() || !missing) return;
       e.preventDefault(); e.stopImmediatePropagation(); unlock();
       let box = document.getElementById('dg_doc_err');
       if (!box) { box = document.createElement('div'); box.id = 'dg_doc_err'; box.className = 'alert alert-danger py-2 small'; box.setAttribute('role', 'alert'); document.querySelector('.dg-folder').before(box); }
-      box.innerHTML = '<i class="bi bi-exclamation-circle me-1"></i>Upload all mandatory documents before continuing (' + missing + ' pending), or mark one Optional.';
+      box.innerHTML = '<i class="bi bi-exclamation-circle me-1"></i>Upload all mandatory documents before continuing (<span data-pending>' + missing + '</span> pending), or mark one Optional.';
       box.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }, true);
   }

@@ -734,7 +734,7 @@ class DroneSurveyController extends Controller
                 'dgps_survey_id'        => $dgps->id,
                 'environment_project_id' => $dgps->environment_project_id,
                 'ec_certificate_id'     => $dgps->ec_certificate_id,
-                'lease_area'            => $dgps->surveyed_area_ha ?: $dgps->lease_area_ha,
+                'lease_area'            => $dgps->lease_area_ha ?: $dgps->surveyed_area_ha,
                 'location'              => $dgps->location,
                 'survey_status'         => 'draft',
                 'product_value'         => 0,
