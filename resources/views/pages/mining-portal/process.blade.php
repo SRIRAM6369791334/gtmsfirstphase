@@ -1526,6 +1526,7 @@ table.pr-table thead th,
 
 <div class="content-body default-height mining-process-page">
     <div class="container-fluid">
+    @include('advance.panel',['advanceModule'=>'mining','advanceRecord'=>$application ?? null,'paymentPanel'=>false])
 
         {{-- Alerts --}}
         @if(session('success'))

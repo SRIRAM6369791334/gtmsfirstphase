@@ -45,7 +45,7 @@ class LeaseApplication extends Model
         'payment_status',
         'waived_amount',
         'waiver_reason',
-        'payment_remark',
+        'payment_transaction_date', 'payment_remark',
         'waived_by',
         'waived_at',
         'status',

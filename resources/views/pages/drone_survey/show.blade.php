@@ -415,6 +415,7 @@
 
 <div id="gtms-drone-dossier-page" class="content-body gtms-workspace default-height">
   <div class="container-fluid px-3 px-md-4 pt-2 pb-5">
+    @include('advance.panel',['advanceModule'=>'drone','advanceRecord'=>$survey ?? null,'paymentPanel'=>false])
     {{-- Earlier pipeline stages: read-only view / download --}}
     @include('partials.previous_stage_documents', ['record' => $survey])
 

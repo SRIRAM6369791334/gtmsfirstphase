@@ -1407,6 +1407,7 @@ table.pf-table thead th,
 
 <div class="content-body default-height project-folders-page">
     <div class="container-fluid">
+    @include('advance.panel',['advanceModule'=>'mining','advanceRecord'=>$application ?? null,'paymentPanel'=>false])
 
         @if(session('success'))
             <div class="alert alert-success alert-dismissible fade show" role="alert">

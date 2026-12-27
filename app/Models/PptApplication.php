@@ -35,7 +35,7 @@ class PptApplication extends Model
         'paid_amount',
         'pending_amount',
         'payment_status',
-        'payment_remark',
+        'payment_transaction_date', 'payment_remark',
         'waived_amount',
         'waiver_reason',
         'waived_by',

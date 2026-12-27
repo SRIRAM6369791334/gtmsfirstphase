@@ -238,6 +238,7 @@ class EnverionsoneController extends Controller
             'paid_amount'              => 'nullable|numeric|min:0',
             'payment_status'           => 'nullable|in:pending,partial,paid,free',
             'waiver_reason'            => 'required_if:payment_status,free|nullable|string|min:5|max:1000',
+            'payment_transaction_date' => 'sometimes|nullable|date_format:Y-m-d|before_or_equal:today',
             'payment_remark'           => 'nullable|string|max:1000',
             'handlers'                 => 'nullable|array',
             'handlers.*.person_name'   => 'nullable|string|max:255',
@@ -372,6 +373,7 @@ class EnverionsoneController extends Controller
                 'paid_amount'              => $pa,
                 'pending_amount'           => $pe,
                 'payment_status'           => $status,
+                ...$request->only('payment_transaction_date'),
                 'payment_remark'           => trim((string) ($validated['payment_remark'] ?? '')) ?: null,
                 'status'                   => 'draft',
                 'branch_id'                => auth()->user()->branch_id ?? 1,
@@ -1266,6 +1268,7 @@ class EnverionsoneController extends Controller
             'payment_status' => 'required|in:pending,partial,paid,free',
             'waiver_reason' => 'nullable|required_if:payment_status,free|string|min:5|max:1000',
             'payment_notes' => 'present|nullable|string|max:1000',
+            'payment_transaction_date' => 'sometimes|nullable|date_format:Y-m-d|before_or_equal:today',
             'payment_remark' => 'present|nullable|string|max:1000',
         ]);
 
@@ -1281,7 +1284,7 @@ class EnverionsoneController extends Controller
             'pending_amount' => $pending,
             'payment_status' => $status,
         ];
-        $project->fill($amounts + $waiver + ['payment_remark' => $data['payment_remark']]);
+        $project->fill($amounts + $waiver + $request->only('payment_transaction_date') + ['payment_remark' => $data['payment_remark']]);
         if ($project->isDirty()) {
             $project->save();
         }
@@ -1874,6 +1877,7 @@ class EnverionsoneController extends Controller
             'paid_amount'              => 'nullable|numeric|min:0',
             'payment_status'           => 'nullable|in:pending,partial,paid,free',
             'waiver_reason'            => 'nullable|string|max:1000',
+            'payment_transaction_date' => 'sometimes|nullable|date_format:Y-m-d|before_or_equal:today',
             'payment_remark'           => 'nullable|string|max:1000',
             'handlers'                 => 'nullable|array',
             'handlers.*.person_name'   => 'nullable|string|max:255',
@@ -1931,6 +1935,7 @@ class EnverionsoneController extends Controller
                 $attrs += $waiverCols;
             }
             if ($step >= 5 && $request->has('payment_remark')) {
+                $attrs += $request->only('payment_transaction_date');
                 $attrs['payment_remark'] = trim((string) $request->input('payment_remark')) ?: null;
             }
 

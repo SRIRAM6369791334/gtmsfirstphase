@@ -1263,6 +1263,7 @@
 
 <div class="content-body default-height dossier-book-shell">
   <div class="container-fluid">
+    @include('advance.panel',['advanceModule'=>'lease','advanceRecord'=>$application ?? null,'paymentPanel'=>false])
     <div class="content">
 
       {{-- Flash Feedback Alerts --}}

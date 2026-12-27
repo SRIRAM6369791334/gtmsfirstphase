@@ -860,6 +860,7 @@
 
 <div class="content-body gtms-workspace default-height dossier-book-shell">
   <div class="container-fluid">
+    @include('advance.panel',['advanceModule'=>'ppt','advanceRecord'=>$ppt ?? null,'paymentPanel'=>false])
     <div class="content">
       {{-- Earlier pipeline stages: read-only view / download --}}
       @include('partials.previous_stage_documents', ['record' => $ppt])

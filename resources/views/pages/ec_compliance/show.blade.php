@@ -4,6 +4,7 @@
 @include('layouts.partials.workspace_theme')
 <div class="content-body gtms-workspace default-height ec-compliance-dossier">
   <div class="container-fluid">
+    @include('advance.panel',['advanceModule'=>'ec_compliance','advanceRecord'=>$comp ?? null,'paymentPanel'=>false])
     @if(session('success'))
       <div class="alert alert-success alert-dismissible fade show" role="alert">
         <i class="bi bi-check-circle me-1"></i>{{ session('success') }}

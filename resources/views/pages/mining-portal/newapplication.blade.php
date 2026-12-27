@@ -1579,6 +1579,7 @@
                                         <label class="lz-label" for="mining_payment_remark">Remark&nbsp;<span class="lz-opt">(Optional)</span></label>
                                         <textarea name="payment_remark" id="mining_payment_remark" class="form-control lz-textarea" rows="2" maxlength="1000"
                                                   placeholder="e.g. Advance received by cash on 01-Dec-2026, balance after plan approval">{{ old('payment_remark', $prefillData['payment_remark'] ?? '') }}</textarea>
+@include('advance.panel',['advanceModule'=>'mining','advanceRecord'=>$prefillData['mining_app_id'] ?? null,'paymentPanel'=>true])
                                         <span class="error-text payment_remark_error"></span>
                                         <div class="lz-hint">Notes about the advance or payment (mode, date, who received it).</div>
                                     </div>
@@ -6717,6 +6718,9 @@ function initMiningWizard() {
     // save returned sent a second request with no mining_app_id, so every step
     // created a new draft and the URL never kept ?resume= (reload lost the data).
     var autoSaveQueue = $.Deferred().resolve().promise();
+    window.saveMiningPayment = () => new Promise((resolve,reject) => {
+        autoSaveStepData(currentStep + 1, res => res?.status === 1 ? resolve() : reject(Error(res?.message || 'Check payment fields.')));
+    });
     function autoSaveStepData(targetStepNum, callback) {
         autoSaveQueue = autoSaveQueue.then(function () {
             var done = $.Deferred();

@@ -1447,6 +1447,7 @@ class CustomerController extends Controller
             'payment_status' => 'nullable|string|in:paid,partial,pending,free',
             // A free (waived) application must say why; kept permanently on the record
             'waiver_reason'  => 'required_if:payment_status,free|nullable|string|min:5|max:1000',
+            'payment_transaction_date' => 'sometimes|nullable|date_format:Y-m-d|before_or_equal:today',
             'payment_remark' => 'nullable|string|max:1000',
         ], [
             'payment_remark.max'        => 'Remark may not be longer than 1000 characters.',
@@ -1498,6 +1499,7 @@ class CustomerController extends Controller
             'payment_status' => $status,
             'waived_amount'  => $waivedAmount,
             'waiver_reason'  => $waiverReason,
+            'payment_transaction_date' => $request->input('payment_transaction_date') ?: today()->toDateString(),
             'payment_remark' => $paymentRemark,
         ];
 
@@ -1517,6 +1519,7 @@ class CustomerController extends Controller
                 'payment_status' => $status,
                 'waived_amount'  => $waivedAmount,
                 'waiver_reason'  => $waiverReason,
+                'payment_transaction_date' => $request->input('payment_transaction_date') ?: today()->toDateString(),
                 'payment_remark' => $paymentRemark,
                 // keep the original waiver author/date unless it is newly waived
                 'waived_by'      => $isFree ? (($wasFree && $leaseForWaiver->waived_by) ? $leaseForWaiver->waived_by : Auth::id()) : null,
@@ -1957,6 +1960,12 @@ class CustomerController extends Controller
             $adminEditStatus = $draftStatus;
         }
 
+        // A missing or retired selection must not silently become another category.
+        $category = LeaseCategory::find($step3['category_id'] ?? null);
+        if (!$category) {
+            return $failSubmit('Select a valid lease category in Step 3 before submitting.', 'step3');
+        }
+
         // 1. Resolve Customer (find or create)
         $customer = null;
         if (!empty($step1['customer_id'])) {
@@ -1999,14 +2008,6 @@ class CustomerController extends Controller
         // 2. Resolve District
         $districtId = $step1['district_id'] ?? ($customer->district_id ?? 1);
         $district = District::find($districtId) ?? District::first();
-
-        // 3. Resolve Category
-        $categoryId = $step3['category_id'] ?? null;
-        if ($categoryId) {
-            $category = LeaseCategory::find($categoryId) ?? LeaseCategory::first();
-        } else {
-            $category = LeaseCategory::first();
-        }
 
         // 4. Resolve Mineral
         $mineralId = $step1['mineral_id'] ?? ($customer->mineral_id ?? null);
@@ -2154,6 +2155,7 @@ class CustomerController extends Controller
                 'paid_amount'    => $paidVal,
                 'pending_amount' => $pendingVal,
                 'payment_status' => $payStatus,
+                'payment_transaction_date' => $leaseApp->payment_transaction_date ?? $payment['payment_transaction_date'] ?? null,
                 'payment_remark' => array_key_exists('payment_remark', $payment) ? $payment['payment_remark'] : $leaseApp->payment_remark,
                 'current_step'   => 8,
             ]);

@@ -389,6 +389,7 @@ body[data-theme-version="dark"] .table-admin .doc-name {
 
 <div class="content-body default-height env-dossier-page">
   <div class="container-fluid">
+    @include('advance.panel',['advanceModule'=>'environment','advanceRecord'=>$project ?? null,'paymentPanel'=>false])
     {{-- Earlier pipeline stages: read-only view / download --}}
     @include('partials.previous_stage_documents', ['record' => $project, 'open' => true])
 

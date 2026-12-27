@@ -143,7 +143,7 @@ class AutoInvoice
                 'previous_paid'    => round($already + $gstPaid, 2),
                 'payment_mode'     => 'NEFT/RTGS', // bank transfer; the receipt is in the default bank account
                 'bank_account_id'  => BankAccount::where('is_default', true)->value('id') ?? BankAccount::value('id'),
-                'transaction_date' => ($date ? \Carbon\Carbon::instance($date) : now())->toDateString(),
+                'transaction_date' => $app->payment_transaction_date ?: ($date ? \Carbon\Carbon::instance($date) : now())->toDateString(),
                 'notes'            => $note ?? ($fullyPaid
                     ? 'Auto-generated: payment recorded in the application\'s Payment step.'
                     : 'Auto-generated: advance / part payment recorded in the application\'s Payment step.'),

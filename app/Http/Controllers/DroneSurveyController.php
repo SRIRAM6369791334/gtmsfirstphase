@@ -367,6 +367,7 @@ class DroneSurveyController extends Controller
                 'payment_status' => 'nullable|in:pending,partial,paid,free',
                 'waiver_reason'  => 'required_if:payment_status,free|nullable|string|min:5|max:1000',
                 'payment_notes'  => 'nullable|string|max:1000',
+                'payment_transaction_date' => 'sometimes|nullable|date_format:Y-m-d|before_or_equal:today',
                 'payment_remark' => 'nullable|string|max:1000',
             ],
             default => [],
@@ -570,7 +571,7 @@ class DroneSurveyController extends Controller
                 }
                 $wasFree = $survey->isFree();
                 $note = $status === 'free' ? null : $opt('payment_notes');
-                $survey->update(['product_value' => $pv, 'paid_amount' => $pa, 'pending_amount' => $pe, 'payment_status' => $status, 'payment_remark' => (trim((string) ($data['payment_remark'] ?? '')) ?: null), 'payment_notes' => $note] + $waiverCols);
+                $survey->update($request->only('payment_transaction_date') + ['product_value' => $pv, 'paid_amount' => $pa, 'pending_amount' => $pe, 'payment_status' => $status, 'payment_remark' => (trim((string) ($data['payment_remark'] ?? '')) ?: null), 'payment_notes' => $note] + $waiverCols);
                 ApplicationPayment::updateOrCreate(
                     ['application_type' => 'drone', 'application_id' => $survey->id],
                     [

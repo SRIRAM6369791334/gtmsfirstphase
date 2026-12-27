@@ -331,6 +331,7 @@
                 <label class="form-label fw-bold text-navy small" for="f_payment_remark">Remark <span class="text-muted fw-normal">(Optional)</span></label>
                 <textarea class="form-control {{ $err('payment_remark') ? 'is-invalid' : '' }}" name="payment_remark" id="f_payment_remark" rows="2" maxlength="1000"
                           placeholder="e.g. Advance received by cash on 01-Dec-2026, balance after report submission">{{ $val('payment_remark', $comp?->payment_remark) }}</textarea>
+@include('advance.panel',['advanceModule'=>'ec_compliance','advanceRecord'=>$comp,'paymentPanel'=>true])
                 @if($err('payment_remark'))<div class="invalid-feedback d-block">{{ $err('payment_remark') }}</div>@endif
                 <div class="form-text">Notes about the advance or payment (mode, date, who received it).</div>
               </div>

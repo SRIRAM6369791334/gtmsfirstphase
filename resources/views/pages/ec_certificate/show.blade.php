@@ -129,6 +129,7 @@ body[data-theme-version="dark"] #gtms-ec-cert-page { --ecs-bg:#1e2130; --ecs-sof
 
 <div class="content-body gtms-workspace default-height" id="gtms-ec-cert-page">
   <div class="container-fluid">
+    @include('advance.panel',['advanceModule'=>'ec','advanceRecord'=>$certificate ?? null,'paymentPanel'=>false])
     {{-- Earlier pipeline stages: read-only view / download --}}
     @include('partials.previous_stage_documents', ['record' => $certificate])
 

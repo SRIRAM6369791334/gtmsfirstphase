@@ -307,6 +307,7 @@
 
 <div id="gtms-dgps-dossier-page" class="content-body gtms-workspace default-height">
   <div class="container-fluid py-4">
+    @include('advance.panel',['advanceModule'=>'dgps','advanceRecord'=>$survey ?? null,'paymentPanel'=>false])
     {{-- Earlier pipeline stages: read-only view / download --}}
     @include('partials.previous_stage_documents', ['record' => $survey])
 

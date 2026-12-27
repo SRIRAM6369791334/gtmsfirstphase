@@ -356,6 +356,7 @@ class PptDepartmentController extends Controller
                 'payment_status' => 'nullable|in:pending,partial,paid,free',
                 'waiver_reason'  => 'required_if:payment_status,free|nullable|string|min:5|max:1000',
                 'payment_notes'  => 'nullable|string|max:1000',
+                'payment_transaction_date' => 'sometimes|nullable|date_format:Y-m-d|before_or_equal:today',
                 'payment_remark' => 'nullable|string|max:1000',
             ],
             default => [],
@@ -465,7 +466,7 @@ class PptDepartmentController extends Controller
                     \App\Support\PaymentConsistency::assert($request->input('payment_status') ?: null, $pv, $pa);
                 }
                 $wasFree = $app->isFree();
-                $app->update(['product_value' => $pv, 'paid_amount' => $pa, 'pending_amount' => $pe, 'payment_status' => $status, 'payment_remark' => (trim((string) ($data['payment_remark'] ?? '')) ?: null)] + $waiverCols);
+                $app->update($request->only('payment_transaction_date') + ['product_value' => $pv, 'paid_amount' => $pa, 'pending_amount' => $pe, 'payment_status' => $status, 'payment_remark' => (trim((string) ($data['payment_remark'] ?? '')) ?: null)] + $waiverCols);
                 ApplicationPayment::updateOrCreate(
                     ['application_type' => 'ppt', 'application_id' => $app->id],
                     [

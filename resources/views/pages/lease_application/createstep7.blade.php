@@ -180,6 +180,7 @@
                   <label class="lz-label" for="field_payment_remark">Remark&nbsp;<span class="lz-opt">(Optional)</span></label>
                   <textarea name="payment_remark" id="field_payment_remark" class="form-control lz-textarea" rows="2" maxlength="1000"
                             placeholder="e.g. Advance received by cash on 01-Dec-2026, balance after MIMAS acknowledgement">{{ $payment['payment_remark'] ?? '' }}</textarea>
+@include('advance.panel',['advanceModule'=>'lease','advanceRecord'=>session('lease_draft.application_id'),'paymentPanel'=>true])
                   <span class="error-text payment_remark_error"></span>
                   <div class="d-flex justify-content-between">
                     <span class="lz-hint m-0">Notes about the advance or payment (mode, date, who received it).</span>

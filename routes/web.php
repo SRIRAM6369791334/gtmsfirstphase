@@ -60,6 +60,17 @@ Route::middleware('guest')->group(function () {
 
 // Authenticated System Routes
 Route::middleware('auth')->group(function () {
+    Route::prefix('advance/{module}/{application}')->whereNumber('application')
+        ->controller(\App\Http\Controllers\AdvanceInvoiceController::class)->name('advance.')->group(function () {
+            Route::get('/', 'history')->name('history');
+            Route::get('/create', 'form')->name('create');
+            Route::post('/', 'save')->name('store');
+            Route::get('/{invoice}/edit', 'form')->name('edit');
+            Route::put('/{invoice}', 'save')->name('update');
+            Route::get('/{invoice}/print', 'print')->name('print');
+            Route::delete('/{invoice}', 'destroy')->name('delete');
+        });
+
     Route::controller(\App\Http\Controllers\ApplicationCorrectionController::class)
         ->prefix('application-corrections/{module}/{id}')->name('corrections.')->whereNumber('id')->group(function () {
             Route::match(['GET','POST'], '/access', 'manage')->name('manage');

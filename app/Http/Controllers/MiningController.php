@@ -393,6 +393,7 @@ class MiningController extends Controller
                 'paid_amount'         => $paidVal,
                 'pending_amount'      => $pendingVal,
                 'payment_status'      => $payStatus,
+                ...$request->only('payment_transaction_date'),
                 'payment_remark'      => trim((string) $request->input('payment_remark', '')) ?: null,
             ] + $waiverCols + [
                 'stage'               => $isDraftOrInitial ? '6.2' : $miningApp->stage,
@@ -446,6 +447,7 @@ class MiningController extends Controller
                 'paid_amount'         => $paidVal,
                 'pending_amount'      => $pendingVal,
                 'payment_status'      => $payStatus,
+                ...$request->only('payment_transaction_date'),
                 'payment_remark'      => trim((string) $request->input('payment_remark', '')) ?: null,
             ] + $waiverCols + [
                 'stage'               => '6.2',
@@ -705,6 +707,7 @@ class MiningController extends Controller
             'payment_status'    => 'nullable|in:pending,partial,paid,free',
             // draft save: reason may still be empty; the final submit requires it
             'waiver_reason'     => 'nullable|string|max:1000',
+            'payment_transaction_date' => 'sometimes|nullable|date_format:Y-m-d|before_or_equal:today',
             'payment_remark'    => 'nullable|string|max:1000',
         ]), $this->identityFormatMessages());
         if ($validator->fails()) {
@@ -836,6 +839,7 @@ class MiningController extends Controller
                 $appUpdates += $waiverCols;
             }
             if ($request->has('payment_remark')) {
+                $appUpdates += $request->only('payment_transaction_date');
                 $appUpdates['payment_remark'] = trim((string) $request->input('payment_remark')) ?: null;
             }
 
@@ -1833,6 +1837,7 @@ class MiningController extends Controller
             'paid_amount'    => 'nullable|numeric|min:0',
             'payment_status' => 'nullable|in:pending,partial,paid,free',
             'waiver_reason'  => 'required_if:payment_status,free|nullable|string|min:5|max:1000',
+            'payment_transaction_date' => 'sometimes|nullable|date_format:Y-m-d|before_or_equal:today',
             'payment_remark' => 'nullable|string|max:1000',
         ];
     }

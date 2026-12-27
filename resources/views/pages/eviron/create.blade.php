@@ -563,7 +563,7 @@
               <tr>
                 <td class="text-center fw-bold row-num">{{ $hi + 1 }}</td>
                 <td>
-                  @if($editProject && $h->id)
+                  @if($editProject && $h?->id)
                     <input type="hidden" name="handlers[{{ $hi }}][id]" value="{{ $h->id }}">
                   @endif
                   <input type="text" name="handlers[{{ $hi }}][person_name]" class="form-control form-control-sm handler-name" value="{{ $h->name ?? '' }}" data-v="name" data-v-label="Person name" placeholder="e.g. Ramesh Kumar">
@@ -717,6 +717,7 @@
             <label class="form-label fw-semibold" for="env_payment_remark">Remark <span class="text-muted fw-normal">(Optional)</span></label>
             <textarea class="form-control" name="payment_remark" id="env_payment_remark" rows="2" maxlength="1000" data-v-label="Remark"
                       placeholder="e.g. Advance received by cash on 01-Dec-2026, balance after EC grant">{{ old('payment_remark', $pf['payment_remark'] ?? '') }}</textarea>
+@include('advance.panel',['advanceModule'=>'environment','advanceRecord'=>$editProject ?? $draft ?? null,'paymentPanel'=>true])
             <small class="text-muted">Notes about the advance or payment (mode, date, who received it).</small>
           </div>
         </div>
@@ -1621,6 +1622,7 @@ document.addEventListener('DOMContentLoaded', function() {
     fd.set('current_step', step);
     return fd;
   }
+  window.saveEnvironmentPayment = () => autosave(5);
   async function autosave(step) {
     editError?.classList.add('d-none');
     if (editMode && (step === 3 || (step === 1 && categoryLocked))) return;
